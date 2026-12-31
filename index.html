@@ -35,7 +35,7 @@ h1{margin:6px 0 2px;font-size:30px;letter-spacing:2px;color:#ffd98a;text-shadow:
 <div class="card b" id="kid"><div class="ic">🎁</div><h2>给宝贝的新年盲盒</h2><p>点开，抽一张特权券</p></div>
 </div>
 <button id="show">🎆 点亮 2027 盛大烟花秀</button>
-<div class="hint">点一点夜空，也能放烟花哦</div>
+<div class="hint">🔊 点一下夜空开启声音，再点放烟花</div>
 </div>
 <div class="modal" id="modal"><div class="box"><button class="x" id="close">×</button>
 <h2 id="mTitle"></h2><p id="mText"></p>
@@ -46,9 +46,33 @@ h1{margin:6px 0 2px;font-size:30px;letter-spacing:2px;color:#ffd98a;text-shadow:
 var c=document.getElementById('sky'),x=c.getContext('2d'),W,H,rockets=[],parts=[],lanterns=[],stars=[];
 function rs(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;stars=[];for(var i=0;i<140;i++)stars.push([Math.random()*W,Math.random()*H*.8,Math.random()*1.6+.4,Math.random()])}
 addEventListener('resize',rs);rs();
+
+var AC=null,master=null,loud=0;
+function unlockAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}
+try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);
+var h=document.querySelector('.hint');if(h)h.textContent='🔊 声音已开启 · 点夜空放烟花'}catch(e){}}
+addEventListener('touchstart',unlockAudio,{passive:true});addEventListener('click',unlockAudio);
+function whistle(){if(!AC||AC.state!=='running')return;var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+o.type='sine';o.frequency.setValueAtTime(700+Math.random()*300,t);o.frequency.exponentialRampToValueAtTime(1800+Math.random()*600,t+.55);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(loud?.05:.025,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.6);
+o.connect(g);g.connect(master);o.start(t);o.stop(t+.65)}
+function boomSound(){if(!AC||AC.state!=='running')return;var t=AC.currentTime,dur=1.1,buf=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=buf.getChannelData(0);
+for(var i=0;i<d.length;i++){var k=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-k,2.2)}
+var src=AC.createBufferSource();src.buffer=buf;var f=AC.createBiquadFilter();f.type='lowpass';
+f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(70,t+dur);
+var g=AC.createGain();var vol=loud?.55:.28;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+src.connect(f);f.connect(g);g.connect(master);src.start(t);
+// sub thump
+var o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(38,t+.5);
+og.gain.setValueAtTime(vol*.7,t);og.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(og);og.connect(master);o.start(t);o.stop(t+.6);
+// crackles
+for(var j=0;j<14;j++){(function(j){var ct=t+.15+Math.random()*.8,cb=AC.createBuffer(1,AC.sampleRate*.03,AC.sampleRate),cd2=cb.getChannelData(0);
+for(var m=0;m<cd2.length;m++)cd2[m]=(Math.random()*2-1)*(1-m/cd2.length);
+var cs=AC.createBufferSource();cs.buffer=cb;var cf=AC.createBiquadFilter();cf.type='highpass';cf.frequency.value=2500;
+var cg=AC.createGain();cg.gain.value=(loud?.12:.06)*Math.random();cs.connect(cf);cf.connect(cg);cg.connect(master);cs.start(ct)})(j)}}
 var cols=['#ffd166','#ff5a5a','#ff8fab','#8ecbff','#b8ff9e','#e6b3ff','#fff3b0'];
-function launch(tx,ty){var sx=tx==null?W*(.15+Math.random()*.7):tx;rockets.push({x:sx,y:H,ty:ty==null?H*(.12+Math.random()*.4):ty,vy:-(H*.011+Math.random()*H*.004),col:cols[Math.random()*cols.length|0]})}
-function boom(px,py,col){var n=90+Math.random()*50;for(var i=0;i<n;i++){var a=Math.random()*6.283,s=(Math.random()*.85+.15)*W*.006;parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,dec:.008+Math.random()*.012,col:Math.random()<.25?'#ffe9a8':col,r:(Math.random()*2+1.2)*devicePixelRatio})}}
+function launch(tx,ty){var sx=tx==null?W*(.15+Math.random()*.7):tx;rockets.push({x:sx,y:H,ty:ty==null?H*(.12+Math.random()*.4):ty,vy:-(H*.011+Math.random()*H*.004),col:cols[Math.random()*cols.length|0]});whistle()}
+function boom(px,py,col){boomSound();var n=90+Math.random()*50;for(var i=0;i<n;i++){var a=Math.random()*6.283,s=(Math.random()*.85+.15)*W*.006;parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,dec:.008+Math.random()*.012,col:Math.random()<.25?'#ffe9a8':col,r:(Math.random()*2+1.2)*devicePixelRatio})}}
 function loop(){x.fillStyle='rgba(5,8,28,.22)';x.fillRect(0,0,W,H);
 stars.forEach(function(s){x.globalAlpha=.4+.6*Math.abs(Math.sin(Date.now()/900+s[3]*6));x.fillStyle='#fff';x.beginPath();x.arc(s[0],s[1],s[2]*devicePixelRatio,0,6.283);x.fill()});x.globalAlpha=1;
 rockets=rockets.filter(function(r){r.y+=r.vy;x.fillStyle=r.col;x.beginPath();x.arc(r.x,r.y,2.4*devicePixelRatio,0,6.283);x.fill();
@@ -79,7 +103,7 @@ document.getElementById('kid').onclick=function(){open('kid')};
 document.getElementById('close').onclick=function(){modal.classList.remove('on')};
 modal.onclick=function(e){if(e.target===modal)modal.classList.remove('on')};
 draw.onclick=function(){var v=cur.pool[Math.random()*cur.pool.length|0];document.getElementById('tName').textContent='🎟 '+v;ticket.className='ticket';void ticket.offsetWidth;ticket.className='ticket flip';draw.textContent='再抽一次（截图保存这张）';for(var i=0;i<3;i++)setTimeout(launch,i*180)};
-document.getElementById('show').onclick=function(){for(var i=0;i<24;i++)setTimeout(launch,i*160);
+document.getElementById('show').onclick=function(){unlockAudio();loud=1;setTimeout(function(){loud=0},6000);for(var i=0;i<24;i++)setTimeout(launch,i*160);
 var words=['平安','喜乐','健康','顺遂','幸福','2027','心想事成','阖家欢乐'];
 for(var j=0;j<14;j++)(function(j){setTimeout(function(){lanterns.push({x:W*(.08+Math.random()*.84),y:H+40*devicePixelRatio,v:(.55+Math.random()*.5)*devicePixelRatio,ph:Math.random()*6,txt:words[j%words.length]})},j*450)})(j)};
 </script></body></html>
