@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>2027 跨年烟花与家庭祝福盲盒</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#1b2a5e 0%,#0a1230 45%,#05081c 100%)}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block}
+.wrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(18px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom));pointer-events:none}
+h1{margin:6px 0 2px;font-size:30px;letter-spacing:2px;color:#ffd98a;text-shadow:0 0 18px rgba(255,180,60,.55);text-align:center}
+.sub{font-size:13px;color:#ffe9c4;opacity:.9}
+#cd{margin-top:12px;font-size:26px;font-weight:700;letter-spacing:1px;background:rgba(120,20,25,.35);border:1px solid rgba(255,205,120,.55);border-radius:16px;padding:10px 18px;backdrop-filter:blur(4px);text-align:center}
+#cd small{display:block;font-size:12px;font-weight:400;color:#ffd98a;margin-top:2px}
+.spacer{flex:1}
+.cards{display:flex;gap:12px;width:100%;max-width:460px;pointer-events:auto}
+.card{flex:1;border-radius:18px;padding:18px 10px;text-align:center;cursor:pointer;border:1px solid rgba(255,215,140,.7);background:linear-gradient(160deg,rgba(165,25,35,.88),rgba(90,10,30,.88));box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.card.b{background:linear-gradient(160deg,rgba(190,120,20,.9),rgba(120,55,10,.9))}
+.card .ic{font-size:34px}.card h2{font-size:17px;margin:8px 0 4px;color:#ffe9b8}.card p{font-size:12px;margin:0;opacity:.92}
+#show{pointer-events:auto;margin-top:14px;width:100%;max-width:460px;padding:15px;border:0;border-radius:999px;font-size:17px;font-weight:700;color:#5a1600;background:linear-gradient(90deg,#ffe29a,#ffb84d,#ffe29a);box-shadow:0 0 22px rgba(255,180,60,.6);cursor:pointer}
+.hint{font-size:12px;opacity:.75;margin-top:8px}
+.modal{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(3,5,20,.72);padding:20px}
+.modal.on{display:flex}
+.box{width:100%;max-width:420px;background:linear-gradient(170deg,#fff8ea,#ffe9c9);color:#5a2a12;border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6);position:relative;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.box h2{margin:0 0 10px;color:#a51c28}.box p{line-height:1.7;font-size:15px}
+.x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:24px;color:#a51c28;cursor:pointer}
+.btn{margin-top:14px;padding:13px 20px;border:0;border-radius:999px;background:linear-gradient(90deg,#c81e2b,#e8452c);color:#fff;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+.ticket{display:none;margin-top:16px;border:2px dashed #c9973f;border-radius:16px;padding:18px 12px;background:#fffdf4}
+.ticket.flip{display:block;animation:flip .8s ease}
+@keyframes flip{0%{transform:rotateY(90deg) scale(.8);opacity:0}60%{transform:rotateY(-12deg) scale(1.05)}100%{transform:none;opacity:1}}
+.ticket .t{font-size:22px;font-weight:800;color:#a51c28}.ticket .d{font-size:13px;color:#8a6a3a;margin-top:6px}
+</style></head><body>
+<canvas id="sky"></canvas>
+<div class="wrap">
+<div class="sub">✦ 龙城崔帅一家 ✦</div><h1 id="title">2027 跨年夜</h1>
+<div id="cd">--<small>距离 2027 年 1 月 1 日 00:00</small></div>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card" id="wife"><div class="ic">💌</div><h2>给老婆的专属惊喜</h2><p>点开，有话对你说</p></div>
+<div class="card b" id="kid"><div class="ic">🎁</div><h2>给宝贝的新年盲盒</h2><p>点开，抽一张特权券</p></div>
+</div>
+<button id="show">🎆 点亮 2027 盛大烟花秀</button>
+<div class="hint">点一点夜空，也能放烟花哦</div>
+</div>
+<div class="modal" id="modal"><div class="box"><button class="x" id="close">×</button>
+<h2 id="mTitle"></h2><p id="mText"></p>
+<div class="ticket" id="ticket"><div class="t" id="tName"></div><div class="d">2027 特权兑换券 · 截图保存，随时兑换 · 爸爸/老公亲签有效</div></div>
+<button class="btn" id="draw">点击抽取 2027 特权兑换券</button>
+</div></div>
+<script>
+var c=document.getElementById('sky'),x=c.getContext('2d'),W,H,rockets=[],parts=[],lanterns=[],stars=[];
+function rs(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;stars=[];for(var i=0;i<140;i++)stars.push([Math.random()*W,Math.random()*H*.8,Math.random()*1.6+.4,Math.random()])}
+addEventListener('resize',rs);rs();
+var cols=['#ffd166','#ff5a5a','#ff8fab','#8ecbff','#b8ff9e','#e6b3ff','#fff3b0'];
+function launch(tx,ty){var sx=tx==null?W*(.15+Math.random()*.7):tx;rockets.push({x:sx,y:H,ty:ty==null?H*(.12+Math.random()*.4):ty,vy:-(H*.011+Math.random()*H*.004),col:cols[Math.random()*cols.length|0]})}
+function boom(px,py,col){var n=90+Math.random()*50;for(var i=0;i<n;i++){var a=Math.random()*6.283,s=(Math.random()*.85+.15)*W*.006;parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,dec:.008+Math.random()*.012,col:Math.random()<.25?'#ffe9a8':col,r:(Math.random()*2+1.2)*devicePixelRatio})}}
+function loop(){x.fillStyle='rgba(5,8,28,.22)';x.fillRect(0,0,W,H);
+stars.forEach(function(s){x.globalAlpha=.4+.6*Math.abs(Math.sin(Date.now()/900+s[3]*6));x.fillStyle='#fff';x.beginPath();x.arc(s[0],s[1],s[2]*devicePixelRatio,0,6.283);x.fill()});x.globalAlpha=1;
+rockets=rockets.filter(function(r){r.y+=r.vy;x.fillStyle=r.col;x.beginPath();x.arc(r.x,r.y,2.4*devicePixelRatio,0,6.283);x.fill();
+for(var i=0;i<3;i++)parts.push({x:r.x+(Math.random()-.5)*6,y:r.y+8*devicePixelRatio,vx:0,vy:H*.001,life:.5,dec:.05,col:'#ffcf87',r:1.2*devicePixelRatio});
+if(r.y<=r.ty){boom(r.x,r.y,r.col);return false}return true});
+parts=parts.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=H*.000045;p.vx*=.985;p.vy*=.99;p.life-=p.dec;if(p.life<=0)return false;x.globalAlpha=Math.max(p.life,0);x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();return true});x.globalAlpha=1;
+lanterns=lanterns.filter(function(l){l.y-=l.v;l.x+=Math.sin(Date.now()/700+l.ph)*.4*devicePixelRatio;if(l.y<-60*devicePixelRatio)return false;
+var g=x.createRadialGradient(l.x,l.y,2,l.x,l.y,26*devicePixelRatio);g.addColorStop(0,'rgba(255,220,150,.95)');g.addColorStop(.5,'rgba(255,160,60,.55)');g.addColorStop(1,'rgba(255,140,40,0)');
+x.fillStyle=g;x.beginPath();x.arc(l.x,l.y,26*devicePixelRatio,0,6.283);x.fill();
+x.fillStyle='#ffdf9e';x.beginPath();x.ellipse(l.x,l.y,10*devicePixelRatio,13*devicePixelRatio,0,0,6.283);x.fill();
+x.fillStyle='#a51c28';x.font='bold '+(11*devicePixelRatio)+'px sans-serif';x.textAlign='center';x.fillText(l.txt,l.x,l.y+4*devicePixelRatio);return true});
+requestAnimationFrame(loop)}loop();
+setInterval(function(){if(Math.random()<.85)launch()},900);launch();setTimeout(launch,350);setTimeout(launch,700);
+function tap(e){if(e.target.closest('.card,#show,.modal'))return;var t=e.touches?e.touches[0]:e;launch(t.clientX*devicePixelRatio,t.clientY*devicePixelRatio)}
+addEventListener('touchstart',tap,{passive:true});addEventListener('click',tap);
+var target=new Date('2027-01-01T00:00:00+08:00').getTime(),cd=document.getElementById('cd'),title=document.getElementById('title');
+function tick(){var d=target-Date.now();if(d<=0){title.textContent='2027 新年快乐！🎉';cd.innerHTML='愿我们一家，平安喜乐，万事顺遂<small>2027 · 新的一年，新的开始</small>';return}
+var s=Math.floor(d/1000),dd=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;
+cd.innerHTML=(dd?dd+' 天 ':'')+h+' 时 '+m+' 分 '+ss+' 秒<small>距离 2027 年 1 月 1 日 00:00</small>'}
+tick();setInterval(tick,1000);
+var data={
+wife:{t:'💌 给老婆的专属惊喜',p:'老婆，这一年辛苦你了。谢谢你把家照顾得这么好，也谢谢你一直陪着我。2027 年，我想多陪你、多听你的，把日子过得更甜一点。下面这张券，抽到哪张，我都认。',pool:['无条件同意一次券','周末彻底躺平免家务券','专属约会逛街买单券','随时随地按摩服务券','2027 秘密心愿实现券']},
+kid:{t:'🎁 给宝贝的新年盲盒',p:'宝贝，新年快乐！你又长大一岁啦。爸爸希望你每天开开心心、健健康康，勇敢又善良。下面藏着一张爸爸的特权券，抽到哪张，爸爸都兑现哦。',pool:['爸爸专场陪玩券','实现一个小愿望券','免挨批评一次券','周末大餐点菜决定权券','神秘新年礼物兑换券']}};
+var cur=null,modal=document.getElementById('modal'),ticket=document.getElementById('ticket'),draw=document.getElementById('draw');
+function open(k){cur=data[k];document.getElementById('mTitle').textContent=cur.t;document.getElementById('mText').textContent=cur.p;ticket.className='ticket';draw.textContent='点击抽取 2027 特权兑换券';modal.classList.add('on');launch()}
+document.getElementById('wife').onclick=function(){open('wife')};
+document.getElementById('kid').onclick=function(){open('kid')};
+document.getElementById('close').onclick=function(){modal.classList.remove('on')};
+modal.onclick=function(e){if(e.target===modal)modal.classList.remove('on')};
+draw.onclick=function(){var v=cur.pool[Math.random()*cur.pool.length|0];document.getElementById('tName').textContent='🎟 '+v;ticket.className='ticket';void ticket.offsetWidth;ticket.className='ticket flip';draw.textContent='再抽一次（截图保存这张）';for(var i=0;i<3;i++)setTimeout(launch,i*180)};
+document.getElementById('show').onclick=function(){for(var i=0;i<24;i++)setTimeout(launch,i*160);
+var words=['平安','喜乐','健康','顺遂','幸福','2027','心想事成','阖家欢乐'];
+for(var j=0;j<14;j++)(function(j){setTimeout(function(){lanterns.push({x:W*(.08+Math.random()*.84),y:H+40*devicePixelRatio,v:(.55+Math.random()*.5)*devicePixelRatio,ph:Math.random()*6,txt:words[j%words.length]})},j*450)})(j)};
+</script></body></html>
