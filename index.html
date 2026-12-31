@@ -12,7 +12,8 @@ h1{margin:6px 0 2px;font-size:30px;letter-spacing:2px;color:#ffd98a;text-shadow:
 .card.b{background:linear-gradient(160deg,rgba(190,120,20,.9),rgba(120,55,10,.9))}
 .card .ic{font-size:34px}.card h2{font-size:17px;margin:8px 0 4px;color:#ffe9b8}.card p{font-size:12px;margin:0;opacity:.92}
 #show{pointer-events:auto;margin-top:14px;width:100%;max-width:460px;padding:15px;border:0;border-radius:999px;font-size:17px;font-weight:700;color:#5a1600;background:linear-gradient(90deg,#ffe29a,#ffb84d,#ffe29a);box-shadow:0 0 22px rgba(255,180,60,.6);cursor:pointer}
-.hint{font-size:12px;opacity:.75;margin-top:8px}#soundBtn{pointer-events:auto;margin-top:12px;padding:16px 28px;border:3px solid #ffe29a;border-radius:999px;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(90deg,#c81e2b,#e8452c);box-shadow:0 0 28px rgba(255,80,60,.85);cursor:pointer;animation:pulse 1s infinite alternate}@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}#soundBtn.on{background:linear-gradient(90deg,#1a7a3c,#2ea85c);animation:none;font-size:16px;padding:12px 22px}
+.hint{font-size:12px;opacity:.75;margin-top:8px}#soundBtn{pointer-events:auto;margin-top:12px;padding:16px 28px;border:3px solid #ffe29a;border-radius:999px;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(90deg,#c81e2b,#e8452c);box-shadow:0 0 28px rgba(255,80,60,.85);cursor:pointer;animation:pulse 1s infinite alternate}@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}#musicBtn{pointer-events:auto;margin-top:8px;padding:9px 18px;border:1px solid rgba(255,215,140,.8);border-radius:999px;font-size:14px;color:#ffe9b8;background:rgba(120,20,25,.45);cursor:pointer;display:none}#musicBtn.show{display:block}
+#soundBtn.on{background:linear-gradient(90deg,#1a7a3c,#2ea85c);animation:none;font-size:16px;padding:12px 22px}
 .modal{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(3,5,20,.72);padding:20px}
 .modal.on{display:flex}
 .box{width:100%;max-width:420px;background:linear-gradient(170deg,#fff8ea,#ffe9c9);color:#5a2a12;border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6);position:relative;animation:pop .35s ease}
@@ -35,7 +36,7 @@ h1{margin:6px 0 2px;font-size:30px;letter-spacing:2px;color:#ffd98a;text-shadow:
 <div class="card b" id="kid"><div class="ic">🎁</div><h2>给宝贝的新年盲盒</h2><p>点开，抽一张特权券</p></div>
 </div>
 <button id="show">🎆 点亮 2027 盛大烟花秀</button>
-<button id="soundBtn">🔊 点我开启声音</button><div class="hint">苹果手机请先关掉侧边静音开关，音量调大</div>
+<button id="soundBtn">🔊 点我开启声音</button><button id="musicBtn">🎵 新年音乐：开</button><div class="hint">苹果手机请先关掉侧边静音开关，音量调大</div>
 </div>
 <div class="modal" id="modal"><div class="box"><button class="x" id="close">×</button>
 <h2 id="mTitle"></h2><p id="mText"></p>
@@ -54,7 +55,7 @@ if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();var comp=AC.cr
 var b=AC.createBuffer(1,1,22050),src0=AC.createBufferSource();src0.buffer=b;src0.connect(master);src0.start(0)}
 var p=AC.resume();
 var done=function(){var btn=document.getElementById('soundBtn');if(btn){btn.textContent='✅ 声音已开启，点夜空放烟花';btn.className='on'}
-if(test){loud=1;boomSound();setTimeout(function(){loud=0},1500);launch()}};
+startMusic();if(test){loud=1;boomSound();setTimeout(function(){loud=0},1500);launch()}};
 if(p&&p.then)p.then(done);else done();
 }catch(e){var btn2=document.getElementById('soundBtn');if(btn2)btn2.textContent='🔊 再点一次开启声音'}}
 document.getElementById('soundBtn').addEventListener('click',function(e){e.stopPropagation();unlockAudio(true)});document.getElementById('soundBtn').addEventListener('touchend',function(e){e.preventDefault();e.stopPropagation();unlockAudio(true)});addEventListener('touchstart',function(){unlockAudio(false)},{passive:true});
@@ -76,6 +77,58 @@ for(var j=0;j<14;j++){(function(j){var ct=t+.15+Math.random()*.8,cb=AC.createBuf
 for(var m=0;m<cd2.length;m++)cd2[m]=(Math.random()*2-1)*(1-m/cd2.length);
 var cs=AC.createBufferSource();cs.buffer=cb;var cf=AC.createBiquadFilter();cf.type='highpass';cf.frequency.value=2500;
 var cg=AC.createGain();cg.gain.value=(loud?.25:.14)*Math.random();cs.connect(cf);cf.connect(cg);cg.connect(master);cs.start(ct)})(j)}}
+
+// ---- New Year blessing music (original pentatonic, bell + piano-like) ----
+var musicOn=true,musicTimer=null,nextNote=0,stepIdx=0,musicGain=null;
+// C major pentatonic joyful loop, [midi, beats]
+var MELODY=[[72,1],[76,1],[79,1],[76,1],[81,1.5],[79,.5],[76,1],[74,1],[72,1],[74,1],[76,2],[79,1],[81,1],[84,1],[81,1],[79,1.5],[76,.5],[74,1],[76,1],[72,2],[74,1],[76,1],[79,1],[76,1],[74,1],[72,1],[69,1],[72,3]];
+var BASS=[48,55,53,55,48,55,53,55];
+function mf(m){return 440*Math.pow(2,(m-69)/12)}
+function note(m,t,dur,vol,type){
+  // piano-like: triangle + harmonic, fast attack exp decay
+  var o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();
+  o.type=type||'triangle';o.frequency.value=mf(m);
+  o2.type='sine';o2.frequency.value=mf(m)*2;g2.gain.value=.35;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(dur,.45));
+  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(musicGain);
+  o.start(t);o.stop(t+dur+.1);o2.start(t);o2.stop(t+dur+.1);
+  // bell sparkle octave up, quiet
+  var b=AC.createOscillator(),bg=AC.createGain();b.type='sine';b.frequency.value=mf(m+12);
+  bg.gain.setValueAtTime(vol*.28,t);bg.gain.exponentialRampToValueAtTime(.0001,t+.7);
+  b.connect(bg);bg.connect(musicGain);b.start(t);b.stop(t+.75);
+}
+function scheduleMusic(){
+  if(!AC||!musicOn)return;
+  var beat=.42; // ~143bpm eighth-ish cheerful
+  while(nextNote<AC.currentTime+.35){
+    var cur=MELODY[stepIdx%MELODY.length];
+    note(cur[0],nextNote,cur[1]*beat,.16);
+    if(stepIdx%4===0)note(BASS[(stepIdx/4|0)%BASS.length],nextNote,beat*3,.09,'sine');
+    if(stepIdx%2===0){ // soft shaker tick
+      var t=nextNote,buf=AC.createBuffer(1,AC.sampleRate*.03,AC.sampleRate),d=buf.getChannelData(0);
+      for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+      var src=AC.createBufferSource();src.buffer=buf;var f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=6000;
+      var g=AC.createGain();g.gain.value=.018;src.connect(f);f.connect(g);g.connect(musicGain);src.start(t);
+    }
+    nextNote+=cur[1]*beat;stepIdx++;
+  }
+}
+function startMusic(){
+  if(!AC)return;
+  if(!musicGain){musicGain=AC.createGain();musicGain.gain.value=.55;musicGain.connect(master)}
+  var mb=document.getElementById('musicBtn');if(mb)mb.className='show';
+  if(!musicOn||musicTimer)return;
+  nextNote=AC.currentTime+.08;stepIdx=0;
+  scheduleMusic();musicTimer=setInterval(scheduleMusic,120);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+document.getElementById('musicBtn').addEventListener('click',function(e){
+  e.stopPropagation();musicOn=!musicOn;
+  this.textContent=musicOn?'🎵 新年音乐：开':'🔇 新年音乐：关';
+  if(musicOn){unlockAudio(false);startMusic()}else stopMusic();
+});
+
 var cols=['#ffd166','#ff5a5a','#ff8fab','#8ecbff','#b8ff9e','#e6b3ff','#fff3b0'];
 function launch(tx,ty){var sx=tx==null?W*(.15+Math.random()*.7):tx;rockets.push({x:sx,y:H,ty:ty==null?H*(.12+Math.random()*.4):ty,vy:-(H*.011+Math.random()*H*.004),col:cols[Math.random()*cols.length|0]});whistle()}
 function boom(px,py,col){boomSound();var n=90+Math.random()*50;for(var i=0;i<n;i++){var a=Math.random()*6.283,s=(Math.random()*.85+.15)*W*.006;parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,dec:.008+Math.random()*.012,col:Math.random()<.25?'#ffe9a8':col,r:(Math.random()*2+1.2)*devicePixelRatio})}}
@@ -92,7 +145,7 @@ x.fillStyle='#ffdf9e';x.beginPath();x.ellipse(l.x,l.y,10*devicePixelRatio,13*dev
 x.fillStyle='#a51c28';x.font='bold '+(11*devicePixelRatio)+'px sans-serif';x.textAlign='center';x.fillText(l.txt,l.x,l.y+4*devicePixelRatio);return true});
 requestAnimationFrame(loop)}loop();
 setInterval(function(){if(Math.random()<.85)launch()},900);launch();setTimeout(launch,350);setTimeout(launch,700);
-function tap(e){if(e.target.closest('.card,#show,.modal,#soundBtn'))return;var t=e.touches?e.touches[0]:e;launch(t.clientX*devicePixelRatio,t.clientY*devicePixelRatio)}
+function tap(e){if(e.target.closest('.card,#show,.modal,#soundBtn,#musicBtn'))return;var t=e.touches?e.touches[0]:e;launch(t.clientX*devicePixelRatio,t.clientY*devicePixelRatio)}
 addEventListener('touchstart',tap,{passive:true});addEventListener('click',tap);
 var target=new Date('2027-01-01T00:00:00+08:00').getTime(),cd=document.getElementById('cd'),title=document.getElementById('title');
 function tick(){var d=target-Date.now();if(d<=0){title.textContent='2027 新年快乐！🎉';cd.innerHTML='愿我们一家，平安喜乐，万事顺遂<small>2027 · 新的一年，新的开始</small>';return}
